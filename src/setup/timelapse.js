@@ -520,7 +520,7 @@ function initializeTimelapse(app, db, limiter) {
   // MUST be registered before /:id — otherwise Express treats "history" as a
   // job ID, hits requireTimelapsAuth, and returns 401.
   //
-  // Requires a valid user session token (same Bearer token used everywhere else
+  // Requires a valid account or guest session token (same Bearer token used everywhere else
   // in the app). This prevents unauthenticated visitors and scrapers from
   // bulk-downloading the raw pixel-history log, which contains usernames,
   // coordinates, colours, and timestamps for every placement ever made.
@@ -537,8 +537,9 @@ function initializeTimelapse(app, db, limiter) {
     let sessionRow;
     try {
       sessionRow = _db.prepare(
-        'SELECT username FROM sessions WHERE token = ? AND expires_at > ?'
-      ).get(token, Date.now());
+        `SELECT username FROM sessions WHERE token = ? AND expires_at > ?
+         UNION SELECT username FROM guest_sessions WHERE token = ? AND expires_at > ?`
+      ).get(token, Date.now(), token, Date.now());
     } catch (err) {
       console.error('[timelapse/history] session lookup error:', err);
       return res.status(500).json({ error: 'Server error.' });

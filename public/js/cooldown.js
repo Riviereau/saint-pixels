@@ -32,7 +32,7 @@ function updateCooldownLabel() {
     cooldownBar.classList.add('cooldown-bar--guest');
     cooldownBar.classList.remove('cooldown-bar--cooling');
     _setCooldownWidth(100);
-    _setCooldownLabel('Sign in to place pixels');
+    _setCooldownLabel('Connecting… reload if this stays');
     if (_cooldownRafId) { cancelAnimationFrame(_cooldownRafId); _cooldownRafId = null; }
     return;
   }
